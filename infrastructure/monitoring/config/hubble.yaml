@@ -1,0 +1,22 @@
+# Hubble flow metrics from every Cilium agent (headless Service hubble-metrics in
+# kube-system, port hubble-metrics = 9965). Enabled in infrastructure/cilium/values.yaml.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: hubble
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - kube-system
+  selector:
+    matchLabels:
+      k8s-app: hubble
+  endpoints:
+    - port: hubble-metrics
+      path: /metrics
+      interval: 30s
+      # Label series with the node name instead of the pod IP.
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_pod_node_name]
+          targetLabel: node
