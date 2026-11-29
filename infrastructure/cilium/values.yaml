@@ -63,3 +63,45 @@ socketLB:
 # Needs a rollout restart of ds/cilium to take effect.
 loadBalancer:
   serviceTopology: true
+
+# --- Hubble: flow visibility ------------------------------------------------------
+# Every Cilium agent records the flows it sees (who talked to whom, verdict, DNS,
+# drops). Relay gathers them from all nodes; the UI draws them as a service map.
+# UI on the LAN at http://10.0.40.206 (config/hubble-ui-lb.yaml); see docs/HUBBLE.md.
+# Turning Hubble on changes the agent config: needs a rollout restart of ds/cilium.
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+  ui:
+    enabled: true
+  # Relay talks to the agents over mTLS. The default "helm" method generates new
+  # certificates on every render, which Argo CD would see as permanent drift. A
+  # CronJob creates them once in-cluster and renews them instead.
+  tls:
+    auto:
+      enabled: true
+      method: cronJob
+      certValidityDuration: 1095
+      schedule: "0 0 1 */4 *"
+  # Flow metrics for Prometheus, on port 9965 of each agent (Service hubble-metrics).
+  # Scraped by the ServiceMonitor in infrastructure/monitoring/config/hubble.yaml,
+  # not the chart's own, so the CNI never depends on the Prometheus CRDs.
+  # Context labels name the source/destination workload, so Grafana can show
+  # traffic per app rather than per pod IP.
+  metrics:
+    enabled:
+      - dns
+      - drop
+      - tcp
+      - icmp
+      - port-distribution
+      - "flow:sourceContext=workload-name|reserved-identity;destinationContext=workload-name|reserved-identity"
+      - "flows-to-world:sourceContext=workload-name|reserved-identity"
+    enableOpenMetrics: true
+    # Hubble's Grafana dashboard as a ConfigMap; Grafana's sidecar picks it up.
+    dashboards:
+      enabled: true
+      namespace: monitoring
+      label: grafana_dashboard
+      labelValue: "1"

@@ -1,0 +1,24 @@
+# Puts the Hubble UI on a LAN IP from the pool in ip-pool.yaml: http://10.0.40.206
+# Cilium assigns the address and announces it (l2-policy.yaml). The UI has no login,
+# so it stays LAN-only; never route it through the Cloudflare Tunnel.
+#
+# A second Service for the hubble-ui pods the Cilium chart creates, so the chart's
+# own ClusterIP Service is untouched.
+apiVersion: v1
+kind: Service
+metadata:
+  name: hubble-ui-lan
+  namespace: kube-system
+  annotations:
+    # Pinned so the address never changes. Must be inside the pool and unused
+    # (.201 Grafana, .202 Argo CD, .203/.204 Pi-hole, .205 Omada).
+    lbipam.cilium.io/ips: "10.0.40.206"
+spec:
+  type: LoadBalancer
+  selector:
+    k8s-app: hubble-ui
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8081
+      protocol: TCP
