@@ -69,7 +69,7 @@ kubectl -n kube-system port-forward svc/hubble-relay 4245:80
 ```
 
 ```bash
-hubble observe --namespace pihole --follow          # everything in a namespace
+hubble observe --namespace argocd --follow          # everything in a namespace
 ```
 
 ```bash

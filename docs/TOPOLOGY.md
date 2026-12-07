@@ -22,11 +22,11 @@ Everything below reads that label.
 | Grafana prefers Prometheus's host | `infrastructure/monitoring/values.yaml` | Dashboard queries stay on one host |
 | Cilium `loadBalancer.serviceTopology` | `infrastructure/cilium/values.yaml` | Services with `trafficDistribution: PreferSameZone` use backends on the caller's host first |
 | Envoy Service `PreferSameZone` + one Envoy per host | `infrastructure/envoy-gateway/config/gateway.yaml` | Tailscale proxy -> Envoy stays on one host |
-| One replica per host | Pi-hole, cloudflared, Envoy | They stay up if a host goes down |
+| One replica per host | cloudflared, Envoy | They stay up if a host goes down |
 | 4 wasmCloud hosts | `infrastructure/wasmcloud/values.yaml` | One per worker, two per Proxmox host |
 
 The rules that spread pods over hosts are preferences (`ScheduleAnyway`), so a pod can
-still start while a host is down. Pi-hole's existing one-per-node rule stays hard.
+still start while a host is down.
 
 ### Limits
 
@@ -75,10 +75,10 @@ kubectl -n kube-system rollout status ds/cilium
 ### 3. Check the spread
 
 ```bash
-kubectl get pods -A -o wide | grep -E 'pihole|cloudflared|envoy-envoy|hostgroup'
+kubectl get pods -A -o wide | grep -E 'cloudflared|envoy-envoy|hostgroup'
 ```
 
-Each of Pi-hole, cloudflared and Envoy should have pods on both hosts. Pods placed
+Each of cloudflared and Envoy should have pods on both hosts. Pods placed
 before the labels existed only move when they are recreated. To move one now:
 `kubectl rollout restart` its Deployment. Grafana moves next to Prometheus the next
 time its pod is rescheduled.

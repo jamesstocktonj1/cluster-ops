@@ -11,7 +11,7 @@ metadata:
   namespace: kube-system
   annotations:
     # Pinned so the address never changes. Must be inside the pool and unused
-    # (.201 Grafana, .202 Argo CD, .203/.204 Pi-hole, .205 Omada).
+    # (.201 Grafana, .202 Argo CD, .205 Omada; .203/.204 free, were Pi-hole).
     lbipam.cilium.io/ips: "10.0.40.206"
 spec:
   type: LoadBalancer
