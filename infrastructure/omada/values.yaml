@@ -24,7 +24,7 @@ service:
   annotations:
     # Pinned so the address never changes: devices remember the controller by IP.
     # Must be inside the pool (infrastructure/cilium/config/ip-pool.yaml) and unused.
-    # .201 Grafana, .202 Argo CD, .203 Pi-hole DNS, .204 Pi-hole web.
+    # .201 Grafana, .202 Argo CD (.203/.204 free, were Pi-hole).
     lbipam.cilium.io/ips: "10.0.40.205"
 
 # The chart's ingress is off by default; leaving it that way.
