@@ -122,6 +122,11 @@ Cloudflare Access route is unaffected.
   or press Refresh in the UI).
 - **Upgrade Cilium:** bump `targetRevision` in `apps/cilium.yaml`, push. Read the
   Cilium upgrade notes first.
+- **Change Argo CD's own settings** (`bootstrap/argocd-values.yaml`: memory limits,
+  worker counts, accounts): Argo does not manage itself, so pushing is not enough.
+  After merging, run the install command from step 2 as an upgrade:
+  `helm upgrade argocd argo/argo-cd --version 10.10.5 -n argocd -f bootstrap/argocd-values.yaml`.
+  The controller and repo-server restart; Applications keep running.
 - **Remove an app:** delete its file from `apps/` and push. The root app prunes the
   Application, but only an app with the `resources-finalizer.argocd.argoproj.io`
   finalizer takes its pods, Services and namespace with it. Without the finalizer

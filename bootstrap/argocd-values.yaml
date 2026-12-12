@@ -7,12 +7,40 @@ dex:
 notifications:
   enabled: false
 
+# --- Memory ------------------------------------------------------------------------
+# The application controller is the biggest Argo CD pod (~440Mi, peak ~780Mi) because it
+# caches every resource it watches. The chart already excludes the high-churn kinds
+# (CiliumEndpoint/Identity, EndpointSlice, Lease), so the savings here come from
+# doing less at once, and from a ceiling.
+controller:
+  resources:
+    requests:
+      memory: 512Mi
+    limits:
+      memory: 1Gi   # an OOM-kill here restarts only Argo, not a node
+  env:
+    # Soft heap target below the limit: the Go GC works harder before the kernel steps in.
+    - name: GOMEMLIMIT
+      value: 800MiB
+repoServer:
+  resources:
+    requests:
+      memory: 128Mi
+    limits:
+      memory: 512Mi
 # Account for GitHub Actions (.github/workflows/argocd-status.yaml and
 # argocd-sync.yaml). It can only log in with an API token (apiKey), never with a
 # password, and may only read and sync Applications (plus read the default
 # AppProject, which the CLI fetches on `app get`/`app sync`). Generate the token with
 # `argocd account generate-token --account ci` (docs/ARGOCD.md).
 configs:
+  # Defaults are 20 status and 10 operation workers; ~20 Applications don't need them,
+  # and each in-flight reconcile holds manifests in memory.
+  params:
+    controller.status.processors: "5"
+    controller.operation.processors: "3"
+    # Helm renders are the repo-server's memory spikes; run at most two at once.
+    reposerver.parallelism.limit: "2"
   cm:
     accounts.ci: apiKey
   rbac:
