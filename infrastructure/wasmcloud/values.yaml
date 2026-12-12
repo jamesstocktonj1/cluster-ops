@@ -5,9 +5,12 @@ gateway:
 runtime:
   hostGroups:
     - name: default     # WorkloadDeployments select this with hostSelector.hostgroup
-      # One host pod per worker, so two on each Proxmox host. The chart has no
-      # affinity or spread settings; the scheduler's default spreading places them.
-      replicas: 4
+      # Two host pods, one per Proxmox host in the usual case (the chart has no
+      # affinity or spread settings; the scheduler's default spreading usually separates them).
+      # Was 4 (one per worker) but each pod idles at ~100-150Mi and only two
+      # WorkloadDeployments run, each with 1 replica. Raise it if a workload needs
+      # more replicas than hosts.
+      replicas: 2
       service:
         type: ClusterIP
       http:
