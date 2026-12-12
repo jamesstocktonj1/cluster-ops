@@ -17,12 +17,24 @@ defaultSettings:
 preUpgradeChecker:
   jobEnabled: false
 
+# One copy of each CSI sidecar and of the global manager is enough for a homelab
+# (they are leader-elected; the default is 3 replicas each, ~65Mi apiece). If a node
+# dies the pod reschedules, so attach/provision calls pause for a minute or two.
+csi:
+  attacherReplicaCount: 1
+  provisionerReplicaCount: 1
+  resizerReplicaCount: 1
+  snapshotterReplicaCount: 1
+longhornUI:
+  replicas: 1
+
 # Memory requests (no limits), sized from observed use. Longhorn had none, so the
 # scheduler saw it as free and piled other workloads onto the same workers.
 longhornManager:
   resources:
     requests: {memory: 128Mi}
 longhornGlobalManager:
+  replicas: 1
   resources:
     requests: {memory: 48Mi}
 
