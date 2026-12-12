@@ -7,7 +7,7 @@ clusterName: stack
 
 # Pin versions so the cluster only changes when this file does.
 talosVersion: v1.14.8
-kubernetesVersion: v1.35.0
+kubernetesVersion: v1.37.1
 
 # Where kubectl and the nodes reach the API server: the single control plane.
 # With one control plane there is no API redundancy, so etcd snapshots are the
