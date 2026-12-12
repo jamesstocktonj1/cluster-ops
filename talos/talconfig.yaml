@@ -6,7 +6,7 @@
 clusterName: stack
 
 # Pin versions so the cluster only changes when this file does.
-talosVersion: v1.12.1
+talosVersion: v1.14.8
 kubernetesVersion: v1.35.0
 
 # Where kubectl and the nodes reach the API server: the single control plane.

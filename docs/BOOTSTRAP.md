@@ -27,7 +27,7 @@ The source of truth is [talos/talconfig.yaml](../talos/talconfig.yaml).
   password manager. Never commit it.
 - **DHCP reservations** on the router give each VM its IP above. New VMs have new
   MACs, so update the reservations first. If an IP differs, edit `talconfig.yaml`.
-- **Talos ISO v1.12.1** (matching `talosVersion` in `talconfig.yaml`) is attached
+- **Talos ISO v1.14.8** (matching `talosVersion` in `talconfig.yaml`) is attached
   to each VM, with `/dev/sda` as the target disk.
 
 ## 1. Boot the VMs into maintenance mode
