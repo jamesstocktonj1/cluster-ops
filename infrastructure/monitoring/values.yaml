@@ -46,6 +46,35 @@ grafana:
     analytics:
       reporting_enabled: false
       check_for_updates: false
+    # Grafana-managed alerting runs a scheduler and an HA gossip layer. With no
+    # Alertmanager (alertmanager.enabled is false below) it has nothing to send to.
+    unified_alerting:
+      enabled: false
+  # Grafana idled at ~650Mi (peak 930Mi against the 1Gi limit). A soft heap target
+  # makes the Go GC work harder before the container limit is reached.
+  env:
+    GOMEMLIMIT: 700MiB
+  # The datasource sidecar (~80Mi, a whole extra container watching the API server)
+  # only exists to load one ConfigMap holding the Prometheus datasource, so define
+  # that datasource statically instead. Same name and uid as the chart's, so dashboards
+  # and anything saved in Grafana keep working. The dashboard sidecar stays: it is
+  # how the chart's dashboards and the Hubble one arrive.
+  sidecar:
+    datasources:
+      enabled: false
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          type: prometheus
+          uid: prometheus
+          url: http://monitoring-kube-prometheus-prometheus.monitoring:9090/
+          access: proxy
+          isDefault: true
+          jsonData:
+            httpMethod: POST
+            timeInterval: 30s
   resources:
     requests:
       cpu: 100m
@@ -78,6 +107,32 @@ kubeControllerManager:
   enabled: false
 kubeProxy:
   enabled: false
+
+# Drop high-cardinality histogram buckets that no chart rule or dashboard uses. Head
+# series drive Prometheus's memory (168k series, ~1Gi); these are ~20k of them.
+# Helm replaces lists wholesale, so the apiserver list repeats the chart's own default
+# rule first. Kept on purpose: apiserver_request_duration/sli (API server dashboard and
+# availability rules), kubelet_runtime_operations and storage_operation (kubelet
+# dashboard).
+kubeApiServer:
+  serviceMonitor:
+    metricRelabelings:
+      # Chart default: drop excessively noisy apiserver buckets.
+      - action: drop
+        regex: (etcd_request|apiserver_request_slo|apiserver_request_sli|apiserver_request)_duration_seconds_bucket;(0\.15|0\.2|0\.3|0\.35|0\.4|0\.45|0\.6|0\.7|0\.8|0\.9|1\.25|1\.5|1\.75|2|3|3\.5|4|4\.5|6|7|8|9|15|20|40|45|50)(\.0)?
+        sourceLabels:
+          - __name__
+          - le
+      # Ours: whole families nothing reads.
+      - action: drop
+        regex: (etcd_request_duration_seconds|apiserver_watch_list_duration_seconds|apiserver_request_body_size_bytes|apiserver_response_sizes|apiserver_watch_cache_read_wait_seconds|apiserver_watch_events_sizes)_bucket
+        sourceLabels: [__name__]
+kubelet:
+  serviceMonitor:
+    metricRelabelings:
+      - action: drop
+        regex: (prober_probe_duration_seconds_bucket|kubernetes_feature_enabled)
+        sourceLabels: [__name__]
 
 prometheus:
   prometheusSpec:

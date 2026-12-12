@@ -27,7 +27,7 @@ One Helm chart, `runtime-operator`, installs all of it into the `wasmcloud` name
 | File | Purpose |
 | ---- | ------- |
 | `apps/wasmcloud.yaml` | Argo CD Application (OCI chart, version pinned here) |
-| `infrastructure/wasmcloud/values.yaml` | Gateway off, `default` host group with 4 hosts (one per worker) |
+| `infrastructure/wasmcloud/values.yaml` | Gateway off, `default` host group with 2 hosts |
 
 ## Notes specific to this cluster
 
@@ -69,7 +69,7 @@ helm template wasmcloud oci://ghcr.io/wasmcloud/charts/runtime-operator \
   --version 2.12.0 -n wasmcloud -f infrastructure/wasmcloud/values.yaml | less
 ```
 
-Confirm there is no gateway, and that the host group renders with 3 replicas. The
+Confirm there is no gateway, and that the host group renders with 2 replicas. The
 values file only sets `runtime.hostGroups[0]` fields I took from the chart defaults;
 Helm replaces lists wholesale, so if the render shows a missing field, copy it from
 the chart's
@@ -96,7 +96,7 @@ kubectl get crd | grep wasmcloud
 kubectl get hosts.runtime.wasmcloud.dev -A
 ```
 
-You should see 4 hosts, all in the `default` host group. (CRD group is
+You should see 2 hosts, all in the `default` host group. (CRD group is
 `runtime.wasmcloud.dev`.)
 
 ### 5. Deploy a test workload

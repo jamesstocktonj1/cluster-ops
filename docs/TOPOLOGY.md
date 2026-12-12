@@ -23,7 +23,7 @@ Everything below reads that label.
 | Cilium `loadBalancer.serviceTopology` | `infrastructure/cilium/values.yaml` | Services with `trafficDistribution: PreferSameZone` use backends on the caller's host first |
 | Envoy Service `PreferSameZone` + one Envoy per host | `infrastructure/envoy-gateway/config/gateway.yaml` | Tailscale proxy -> Envoy stays on one host |
 | One replica per host | cloudflared, Envoy | They stay up if a host goes down |
-| 4 wasmCloud hosts | `infrastructure/wasmcloud/values.yaml` | One per worker, two per Proxmox host |
+| 2 wasmCloud hosts | `infrastructure/wasmcloud/values.yaml` | Scheduler-spread, ideally one per Proxmox host |
 
 The rules that spread pods over hosts are preferences (`ScheduleAnyway`), so a pod can
 still start while a host is down.
