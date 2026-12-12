@@ -42,14 +42,33 @@ resources:
   requests:
     memory: 256Mi
 operator:
+  # One replica is enough; a second only sat idle as a leader-election standby.
+  replicas: 1
   resources:
     requests: {memory: 48Mi}
+
+# --- Cilium's Envoy DaemonSet is off ----------------------------------------------
+# cilium-envoy only serves L7 features: L7 network policy, Cilium Ingress/Gateway API,
+# Hubble L7 visibility. This cluster uses none of them (no CiliumNetworkPolicies,
+# Gateway API is Envoy Gateway's, Hubble metrics are L3/L4 and DNS, which the agent's
+# own DNS proxy handles). Saves ~70Mi on each of 5 nodes. If you ever add an L7
+# policy or a Cilium Gateway, turn this back on.
+envoy:
+  enabled: false
 
 # --- LoadBalancer IPs on the LAN (new vs. the manual install) -------------------
 # Lets a Service of type LoadBalancer get an IP from the pool in config/ and
 # answer ARP for it, so devices on 10.0.40.0/24 can reach it.
+#
+# Each announced Service holds a Lease. With the defaults (15s/5s/2s) every Lease is
+# renewed every 2s: ~15 Lease GET/PUT requests a second against the API server, and a
+# steady stream of garbage in its heap. These slower timers cut that ~2.5x; the cost is
+# a LoadBalancer IP taking up to 30s instead of 15s to move after its node dies.
 l2announcements:
   enabled: true
+  leaseDuration: 30s
+  leaseRenewDeadline: 20s
+  leaseRetryPeriod: 5s
 # L2 announcements make many API calls for leader election; raise the limits.
 k8sClientRateLimit:
   qps: 20
