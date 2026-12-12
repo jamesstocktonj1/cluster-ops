@@ -18,6 +18,16 @@ spec:
         crds:
           enabled: true
           keep: true   # uninstalling the chart must never delete the CRDs (and every Certificate)
+        # Memory requests only (no limits), sized from observed use. Without a request
+        # the scheduler counts these pods as free and piles them onto one worker.
+        resources:
+          requests: {memory: 32Mi}
+        webhook:
+          resources:
+            requests: {memory: 24Mi}
+        cainjector:
+          resources:
+            requests: {memory: 48Mi}
   destination:
     server: https://kubernetes.default.svc
     namespace: cert-manager

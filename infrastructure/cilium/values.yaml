@@ -35,6 +35,16 @@ securityContext:
       - SYS_ADMIN
       - SYS_RESOURCE
 
+# --- Memory requests ----------------------------------------------------------------
+# Requests only, no limits: an OOM-killed CNI agent would take its node's networking
+# down. Sized from observed use (agents 250-460Mi) so the scheduler can see them.
+resources:
+  requests:
+    memory: 256Mi
+operator:
+  resources:
+    requests: {memory: 48Mi}
+
 # --- LoadBalancer IPs on the LAN (new vs. the manual install) -------------------
 # Lets a Service of type LoadBalancer get an IP from the pool in config/ and
 # answer ARP for it, so devices on 10.0.40.0/24 can reach it.

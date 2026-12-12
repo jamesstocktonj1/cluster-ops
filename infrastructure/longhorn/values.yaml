@@ -17,6 +17,15 @@ defaultSettings:
 preUpgradeChecker:
   jobEnabled: false
 
+# Memory requests (no limits), sized from observed use. Longhorn had none, so the
+# scheduler saw it as free and piled other workloads onto the same workers.
+longhornManager:
+  resources:
+    requests: {memory: 128Mi}
+longhornGlobalManager:
+  resources:
+    requests: {memory: 48Mi}
+
 persistence:
   # The StorageClass new PVCs use when they don't ask for one.
   defaultClass: true

@@ -19,6 +19,10 @@ spec:
       valuesObject:
         installCRDs: true
         keepCRDs: true   # uninstalling the chart must never delete the CRDs (and every AnalysisTemplate)
+        # Memory request only, sized from observed use, so the scheduler can see the pod.
+        controller:
+          resources:
+            requests: {memory: 48Mi}
   destination:
     server: https://kubernetes.default.svc
     namespace: argo-rollouts
