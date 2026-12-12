@@ -46,6 +46,35 @@ grafana:
     analytics:
       reporting_enabled: false
       check_for_updates: false
+    # Grafana-managed alerting runs a scheduler and an HA gossip layer. With no
+    # Alertmanager (alertmanager.enabled is false below) it has nothing to send to.
+    unified_alerting:
+      enabled: false
+  # Grafana idled at ~650Mi (peak 930Mi against the 1Gi limit). A soft heap target
+  # makes the Go GC work harder before the container limit is reached.
+  env:
+    GOMEMLIMIT: 700MiB
+  # The datasource sidecar (~80Mi, a whole extra container watching the API server)
+  # only exists to load one ConfigMap holding the Prometheus datasource, so define
+  # that datasource statically instead. Same name and uid as the chart's, so dashboards
+  # and anything saved in Grafana keep working. The dashboard sidecar stays: it is
+  # how the chart's dashboards and the Hubble one arrive.
+  sidecar:
+    datasources:
+      enabled: false
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          type: prometheus
+          uid: prometheus
+          url: http://monitoring-kube-prometheus-prometheus.monitoring:9090/
+          access: proxy
+          isDefault: true
+          jsonData:
+            httpMethod: POST
+            timeInterval: 30s
   resources:
     requests:
       cpu: 100m
