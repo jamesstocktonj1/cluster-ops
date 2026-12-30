@@ -27,7 +27,7 @@ One Helm chart, `runtime-operator`, installs all of it into the `wasmcloud` name
 | File | Purpose |
 | ---- | ------- |
 | `apps/wasmcloud.yaml` | Argo CD Application (OCI chart, version pinned here) |
-| `infrastructure/wasmcloud/values.yaml` | Gateway off, `default` host group with 2 hosts |
+| `infrastructure/wasmcloud/values.yaml` | Gateway off, `default` host group with 2 hosts, sized for [basic-agent](BASIC-AGENT.md) |
 
 ## Notes specific to this cluster
 

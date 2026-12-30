@@ -1,14 +1,13 @@
 # Ollama models
 
 [Ollama Operator](https://github.com/nekomeowww/ollama-operator) turns a `Model`
-resource into a running Ollama server. Only the operator and the model store volume
-are deployed: there are no models yet.
+resource into a running Ollama server.
 
 | File | Purpose |
 | ---- | ------- |
 | `apps/ollama-operator.yaml`, `infrastructure/ollama-operator/` | The operator and its CRD |
-| `apps/ollama.yaml`, `infrastructure/ollama/` | The model store volume (12Gi), and later the models |
-| `docs/examples/ollama-qwen3.yaml` | A qwen3:0.6b model, ready to copy in |
+| `infrastructure/basic-agent/model-store.yaml` | The model store volume (1Gi) |
+| `infrastructure/basic-agent/qwen3.yaml` | The qwen3:0.6b model, used by [basic-agent](BASIC-AGENT.md) |
 
 ## Before adding a model: grow the workers' system disks
 
@@ -23,20 +22,12 @@ talosctl reboot --nodes 10.0.40.31
 kubectl get nodes -w                  # wait for Ready before the next one
 ```
 
-## Deploying qwen3
-
-After growing the disks, copy the example and push to `main`:
-
-```bash
-cp docs/examples/ollama-qwen3.yaml infrastructure/ollama/qwen3.yaml
-```
-
 ## Using it
 
 From inside the cluster:
 
 ```
-http://qwen3.ollama.svc.cluster.local:11434
+http://qwen3.basic-agent.svc.cluster.local:11434
 ```
 
 Both Ollama's API (`/api/chat`) and the OpenAI-compatible one (`/v1`) work. There
@@ -48,11 +39,11 @@ putting authentication in front.
 The first start takes a while: it pulls the image, then the model (about 500MB).
 
 ```bash
-kubectl -n ollama get model,pods,pvc
+kubectl -n basic-agent get model,pods,pvc
 ```
 
 ```bash
-kubectl -n ollama run curl --rm -it --restart=Never --image=curlimages/curl -- \
+kubectl -n basic-agent run curl --rm -it --restart=Never --image=curlimages/curl -- \
   http://qwen3:11434/api/generate -d '{"model":"qwen3:0.6b","prompt":"Say hello","stream":false}'
 ```
 
@@ -65,12 +56,13 @@ kubectl -n ollama run curl --rm -it --restart=Never --image=curlimages/curl -- \
 
 ## Adding a model
 
-Copy `docs/examples/ollama-qwen3.yaml` into `infrastructure/ollama/` and change the name, `image`, resources and
-the Service selector. All models share one node and the 12Gi volume, so check both
-have room.
+In the same namespace, copy `infrastructure/basic-agent/qwen3.yaml` and change the
+name, `image`, resources and the Service selector. These models share one node and
+the volume. It is 1Gi, which only fits qwen3:0.6b, so grow it first (Longhorn can expand a volume in place). Another namespace gets its own model store:
+add a `model-store.yaml` there first, or the operator asks for 100Gi.
 
 ## Limits
 
 - The operator always runs the latest `ollama/ollama` image; it has no setting to pin it.
 - Deleting every `Model` leaves the model-store StatefulSet and Service behind.
-  Remove them with `kubectl -n ollama delete statefulset,service ollama-models-store`.
+  Remove them with `kubectl -n basic-agent delete statefulset,service ollama-models-store`.

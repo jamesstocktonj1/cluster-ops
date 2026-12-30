@@ -1,0 +1,71 @@
+# A LangChain agent compiled to WebAssembly (github.com/jamesstocktonj1/wasmchain,
+# examples/basic-agent).
+#
+#   tailnet device -> Tailscale proxy -> wasmCloud host -> qwen3
+apiVersion: runtime.wasmcloud.dev/v1alpha1
+kind: WorkloadDeployment
+metadata:
+  name: basic-agent
+  namespace: basic-agent
+spec:
+  replicas: 1
+  template:
+    spec:
+      hostSelector:
+        hostgroup: default   # shared with every other workload
+      kubernetes:
+        service:
+          name: basic-agent   # the operator fills this Service's EndpointSlices
+      components:
+        - name: basic-agent
+          image: ghcr.io/jamesstocktonj1/wasmchain/basic-agent:v0.0.1
+          imagePullSecret:
+            name: ghcr-pull   # the package is private; create by hand
+          localResources:
+            environment:
+              config:
+                OLLAMA_BASE_URL: http://qwen3.basic-agent.svc.cluster.local:11434
+            # Outgoing HTTP is denied unless listed here.
+            allowedHosts:
+              - qwen3.basic-agent.svc.cluster.local:11434
+      hostInterfaces:
+        - namespace: wasi
+          package: http
+          version: "0.3.0"
+          interfaces:
+            - handler
+          config:
+            # wasmCloud picks the workload by the Host header, so this must be the
+            # name clients type. To also use the full tailnet name, add
+            #   host-aliases: basic-agent.<tailnet>.ts.net
+            host: basic-agent
+        # Every wasmchain component imports NATS, even this one, which never uses it.
+        # It is given no bucket or subject grants.
+        - namespace: wasmcloud
+          package: nats
+          version: "0.1.4"
+          interfaces:
+            - kv
+            - kv-admin
+            - types
+---
+# Tailnet only, as http://basic-agent. Deliberately not an HTTPRoute on the shared
+# Envoy gateway, which the Cloudflare Tunnel can also reach. Works like
+# infrastructure/tailscale/config/argocd.yaml: the operator starts a proxy pod.
+apiVersion: v1
+kind: Service
+metadata:
+  name: basic-agent
+  namespace: basic-agent
+  annotations:
+    tailscale.com/hostname: basic-agent
+    tailscale.com/tags: "tag:k8s"
+spec:
+  type: LoadBalancer
+  loadBalancerClass: tailscale
+  allocateLoadBalancerNodePorts: false   # nothing on the LAN either
+  ports:
+    - name: http       # must match the port name on the operator's EndpointSlice
+      port: 80
+      targetPort: 8080
+      protocol: TCP
