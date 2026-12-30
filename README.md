@@ -54,6 +54,6 @@ GitOps: push to `main` and Argo CD applies it.
   [docs/OLLAMA.md](docs/OLLAMA.md).
 
 - **basic-agent**: a LangChain agent as a WebAssembly component, answering with
-  qwen3:0.6b, tailnet-only. See [docs/BASIC-AGENT.md](docs/BASIC-AGENT.md).
+  qwen3:0.6b, on its own tailnet name. See [docs/BASIC-AGENT.md](docs/BASIC-AGENT.md).
 
 More detail for each is in [docs/](docs/).

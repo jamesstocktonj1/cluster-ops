@@ -1,9 +1,7 @@
 # A LangChain agent compiled to WebAssembly (github.com/jamesstocktonj1/wasmchain,
 # examples/basic-agent).
 #
-#   tailnet device -> Tailscale proxy -> Envoy (matches /basic-agent) -> wasmCloud host -> qwen3
-#
-# The route works like infrastructure/application/helloworld.yaml.
+#   tailnet device -> Tailscale proxy -> wasmCloud host -> qwen3
 apiVersion: runtime.wasmcloud.dev/v1alpha1
 kind: WorkloadDeployment
 metadata:
@@ -37,7 +35,10 @@ spec:
           interfaces:
             - handler
           config:
-            host: basic-agent.internal
+            # wasmCloud picks the workload by the Host header, so this must be the
+            # name clients type. To also use the full tailnet name, add
+            #   host-aliases: basic-agent.<tailnet>.ts.net
+            host: basic-agent
         # Every wasmchain component imports NATS, even this one, which never uses it.
         # It is given no bucket or subject grants.
         - namespace: wasmcloud
@@ -48,42 +49,23 @@ spec:
             - kv-admin
             - types
 ---
+# Tailnet only, as http://basic-agent. Deliberately not an HTTPRoute on the shared
+# Envoy gateway, which the Cloudflare Tunnel can also reach. Works like
+# infrastructure/tailscale/config/argocd.yaml: the operator starts a proxy pod.
 apiVersion: v1
 kind: Service
 metadata:
   name: basic-agent
   namespace: basic-agent
+  annotations:
+    tailscale.com/hostname: basic-agent
+    tailscale.com/tags: "tag:k8s"
 spec:
-  type: ClusterIP
+  type: LoadBalancer
+  loadBalancerClass: tailscale
+  allocateLoadBalancerNodePorts: false   # nothing on the LAN either
   ports:
     - name: http       # must match the port name on the operator's EndpointSlice
       port: 80
       targetPort: 8080
       protocol: TCP
----
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: basic-agent
-  namespace: basic-agent
-spec:
-  parentRefs:
-    - name: shared
-      namespace: envoy-gateway-system
-  rules:
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /basic-agent
-      filters:
-        - type: URLRewrite
-          urlRewrite:
-            hostname: basic-agent.internal   # must equal config.host above
-            path:
-              type: ReplacePrefixMatch
-              replacePrefixMatch: /
-      timeouts:
-        request: 300s   # Envoy's default is 15s; a model on CPU can take longer
-      backendRefs:
-        - name: basic-agent
-          port: 80

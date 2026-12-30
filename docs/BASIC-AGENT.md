@@ -6,7 +6,7 @@ answering with `qwen3:0.6b` served by the [Ollama Operator](OLLAMA.md). Both are
 the `basic-agent` namespace.
 
 ```
-https tailnet -> apps.<tailnet>.ts.net/basic-agent -> Envoy -> wasmCloud host -> qwen3:11434
+tailnet device -> http://basic-agent -> Tailscale proxy -> wasmCloud host -> qwen3:11434
 ```
 
 ## Before merging
@@ -45,8 +45,16 @@ be evicted first if its node runs short of memory, taking all its workloads with
 ## Try it
 
 ```bash
-curl http://apps.<tailnet>.ts.net/basic-agent
+curl http://basic-agent/
 ```
+
+It is on the tailnet only: it has no route on the Envoy gateway, which the Cloudflare
+Tunnel can reach. It has no authentication of its own, so don't add a tunnel
+hostname for it.
+
+wasmCloud routes by the `Host` header, so only the name `basic-agent` works (this
+needs MagicDNS). The full `basic-agent.<tailnet>.ts.net` name returns 404 until you
+add it as `host-aliases` in `infrastructure/basic-agent/agent.yaml`.
 
 The example asks a fixed question ("What's the weather in San Francisco?") and
 ignores what you send. It has no weather tool, so the answer is made up.
