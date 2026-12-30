@@ -6,7 +6,7 @@ resource into a running Ollama server.
 | File | Purpose |
 | ---- | ------- |
 | `apps/ollama-operator.yaml`, `infrastructure/ollama-operator/` | The operator and its CRD |
-| `infrastructure/basic-agent/model-store.yaml` | The model store volume (12Gi) |
+| `infrastructure/basic-agent/model-store.yaml` | The model store volume (1Gi) |
 | `infrastructure/basic-agent/qwen3.yaml` | The qwen3:0.6b model, used by [basic-agent](BASIC-AGENT.md) |
 
 ## Before adding a model: grow the workers' system disks
@@ -58,7 +58,7 @@ kubectl -n basic-agent run curl --rm -it --restart=Never --image=curlimages/curl
 
 In the same namespace, copy `infrastructure/basic-agent/qwen3.yaml` and change the
 name, `image`, resources and the Service selector. These models share one node and
-the 12Gi volume, so check both have room. Another namespace gets its own model store:
+the volume. It is 1Gi, which only fits qwen3:0.6b, so grow it first (Longhorn can expand a volume in place). Another namespace gets its own model store:
 add a `model-store.yaml` there first, or the operator asks for 100Gi.
 
 ## Limits

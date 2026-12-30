@@ -13,4 +13,4 @@ spec:
   storageClassName: longhorn
   resources:
     requests:
-      storage: 12Gi   # room for a few small models
+      storage: 1Gi   # fits qwen3:0.6b (523MB) only; grow this before adding a model
