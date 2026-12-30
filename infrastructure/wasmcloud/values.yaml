@@ -16,24 +16,18 @@ runtime:
       http:
         enabled: true
         port: 8080
-    # For components built on Python and LangChain (apps/basic-agent.yaml). Loading
-    # the 100MB basic-agent component takes about 2GB: with a 1.5Gi limit the host
-    # is OOM-killed while starting it. Kept separate so the hosts above stay small.
-    - name: agent
-      replicas: 1
-      service:
-        type: ClusterIP
-      http:
-        enabled: true
-        port: 8080
+      # Every workload shares these hosts, so each must be able to hold the largest:
+      # basic-agent (Python and LangChain) takes about 2GB to load, and with a 1.5Gi
+      # limit the host is OOM-killed while starting it. The request is lower than the
+      # limit because only the host running such a component uses that much.
       resources:
         requests:
           cpu: 250m
-          memory: 2Gi
+          memory: 1Gi
         limits:
           memory: 2560Mi
       env:
-        # The component is just over wasmtime's default size limit of 1MiB.
+        # basic-agent is just over wasmtime's default component size limit of 1MiB.
         - name: WASMTIME_POOLING_MAX_COMPONENT_INSTANCE_SIZE
           value: "2097152"
       extraArgs:

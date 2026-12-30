@@ -6,15 +6,15 @@ answering with `qwen3:0.6b` served by the [Ollama Operator](OLLAMA.md). Both are
 the `basic-agent` namespace.
 
 ```
-https tailnet -> apps.<tailnet>.ts.net/basic-agent -> Envoy -> wasmCloud "agent" host -> qwen3:11434
+https tailnet -> apps.<tailnet>.ts.net/basic-agent -> Envoy -> wasmCloud host -> qwen3:11434
 ```
 
 ## Before merging
 
 1. **Grow every worker's system disk** to 32GB or more
    ([why and how](OLLAMA.md#before-adding-a-model-grow-the-workers-system-disks)).
-2. **Check memory.** This adds about 2GB for the wasmCloud `agent` host and about
-   1.2GB for the model, on 4GB workers. `kubectl top nodes` shows what is free.
+2. **Check memory.** The wasmCloud host running the agent uses about 2GB and the
+   model about 1.2GB, on 4GB workers. `kubectl top nodes` shows what is free.
 3. **Create the pull secret.** The component image is private. Use a GitHub token
    with only `read:packages`:
 
@@ -35,6 +35,13 @@ The component needs `wasmcloud:nats@0.1.4`, which the 2.12.0 release does not
 have, so `apps/wasmcloud.yaml` moves to 2.14.1. That restarts the existing hosts
 and `helloworld` with them.
 
+## Shared hosts
+
+The agent runs on the `default` host group alongside `helloworld` and any other
+workload. Both hosts have a 2560Mi limit, since the agent can be placed on either,
+and they request only 1Gi. A host using 2GB is therefore above its request, and may
+be evicted first if its node runs short of memory, taking all its workloads with it.
+
 ## Try it
 
 ```bash
@@ -51,10 +58,10 @@ kubectl -n basic-agent get workloaddeployment,model,pods,httproute
 ```
 
 ```bash
-kubectl -n wasmcloud logs deploy/hostgroup-agent --tail=50
+kubectl -n wasmcloud logs deploy/hostgroup-default --tail=50
 ```
 
 - **`DestinationIpProhibited` in the reply:** the model's address is in a range the
   host refuses. ClusterIPs in private ranges are allowed.
 - **Connection errors soon after deploying:** the model is still downloading.
-- **The agent host is `Pending`:** no worker has 2GB of memory unrequested.
+- **A host is `Pending`:** no worker has 1GB of memory unrequested.

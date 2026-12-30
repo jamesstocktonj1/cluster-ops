@@ -14,7 +14,7 @@ spec:
   template:
     spec:
       hostSelector:
-        hostgroup: agent   # the large-memory host, infrastructure/wasmcloud/values.yaml
+        hostgroup: default   # shared with every other workload
       kubernetes:
         service:
           name: basic-agent   # the operator fills this Service's EndpointSlices
