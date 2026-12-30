@@ -1,0 +1,31 @@
+# Upstream ships one install manifest (no official Helm chart here), so pin it by tag
+# and patch it. To upgrade, change the tag in the URL.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - https://raw.githubusercontent.com/nekomeowww/ollama-operator/v0.10.10/dist/install.yaml
+
+patches:
+  # The kube-rbac-proxy sidecar's image (gcr.io/kubebuilder/...) has been removed from
+  # the registry, so the pod would never start. It only guards the operator's own
+  # metrics, which nothing here scrapes: drop it and its Service.
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: ollama-operator-controller-manager
+        namespace: ollama-operator-system
+      spec:
+        template:
+          spec:
+            containers:
+              - name: kube-rbac-proxy
+                $patch: delete
+  - patch: |-
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: ollama-operator-controller-manager-metrics-service
+        namespace: ollama-operator-system
+      $patch: delete
