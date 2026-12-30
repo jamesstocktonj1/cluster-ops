@@ -1,0 +1,89 @@
+# A LangChain agent compiled to WebAssembly (github.com/jamesstocktonj1/wasmchain,
+# examples/basic-agent).
+#
+#   tailnet device -> Tailscale proxy -> Envoy (matches /basic-agent) -> wasmCloud host -> qwen3
+#
+# The route works like infrastructure/application/helloworld.yaml.
+apiVersion: runtime.wasmcloud.dev/v1alpha1
+kind: WorkloadDeployment
+metadata:
+  name: basic-agent
+  namespace: basic-agent
+spec:
+  replicas: 1
+  template:
+    spec:
+      hostSelector:
+        hostgroup: agent   # the large-memory host, infrastructure/wasmcloud/values.yaml
+      kubernetes:
+        service:
+          name: basic-agent   # the operator fills this Service's EndpointSlices
+      components:
+        - name: basic-agent
+          image: ghcr.io/jamesstocktonj1/wasmchain/basic-agent:v0.0.1
+          imagePullSecret:
+            name: ghcr-pull   # the package is private; create by hand
+          localResources:
+            environment:
+              config:
+                OLLAMA_BASE_URL: http://qwen3.basic-agent.svc.cluster.local:11434
+            # Outgoing HTTP is denied unless listed here.
+            allowedHosts:
+              - qwen3.basic-agent.svc.cluster.local:11434
+      hostInterfaces:
+        - namespace: wasi
+          package: http
+          version: "0.3.0"
+          interfaces:
+            - handler
+          config:
+            host: basic-agent.internal
+        # Every wasmchain component imports NATS, even this one, which never uses it.
+        # It is given no bucket or subject grants.
+        - namespace: wasmcloud
+          package: nats
+          version: "0.1.4"
+          interfaces:
+            - kv
+            - kv-admin
+            - types
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: basic-agent
+  namespace: basic-agent
+spec:
+  type: ClusterIP
+  ports:
+    - name: http       # must match the port name on the operator's EndpointSlice
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: basic-agent
+  namespace: basic-agent
+spec:
+  parentRefs:
+    - name: shared
+      namespace: envoy-gateway-system
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /basic-agent
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            hostname: basic-agent.internal   # must equal config.host above
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+      timeouts:
+        request: 300s   # Envoy's default is 15s; a model on CPU can take longer
+      backendRefs:
+        - name: basic-agent
+          port: 80

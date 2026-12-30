@@ -1,11 +1,10 @@
-# qwen3:0.6b on CPU. Not deployed: copy to infrastructure/ollama/qwen3.yaml to run it
-# (read docs/OLLAMA.md first). In-cluster clients then use:
-#   http://qwen3.ollama.svc.cluster.local:11434
+# qwen3:0.6b on CPU, used by the agent in agent.yaml at:
+#   http://qwen3.basic-agent.svc.cluster.local:11434
 apiVersion: ollama.ayaka.io/v1
 kind: Model
 metadata:
   name: qwen3
-  namespace: ollama
+  namespace: basic-agent
 spec:
   image: qwen3:0.6b
   replicas: 1
@@ -36,7 +35,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: qwen3
-  namespace: ollama
+  namespace: basic-agent
 spec:
   type: ClusterIP   # not exposed outside the cluster: Ollama has no authentication
   selector:

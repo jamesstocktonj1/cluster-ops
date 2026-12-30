@@ -1,12 +1,12 @@
-# The model store volume, and any models served by the operator
-# (apps/ollama-operator.yaml). No models yet. See docs/OLLAMA.md.
+# The basic-agent Wasm function and the qwen3 model it calls, in one namespace.
+# Needs the ghcr-pull Secret created by hand. See docs/BASIC-AGENT.md.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: ollama
+  name: basic-agent
   namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "2"   # after longhorn and the operator's CRD
+    argocd.argoproj.io/sync-wave: "2"   # after longhorn, wasmcloud and the Ollama operator
   finalizers:
     - resources-finalizer.argocd.argoproj.io   # deleting this app also deletes what it created
 spec:
@@ -14,17 +14,17 @@ spec:
   source:
     repoURL: https://github.com/jamesstocktonj1/cluster-ops.git
     targetRevision: main
-    path: infrastructure/ollama
+    path: infrastructure/basic-agent
   destination:
     server: https://kubernetes.default.svc
-    namespace: ollama
+    namespace: basic-agent
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
-      - SkipDryRunOnMissingResource=true   # the Model CRD may not exist yet
+      - SkipDryRunOnMissingResource=true   # the Model and wasmCloud CRDs may not exist yet
     retry:
       limit: 10
       backoff:

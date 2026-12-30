@@ -5,11 +5,11 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: ollama-models-store-pvc   # the operator looks for this name; don't rename
-  namespace: ollama
+  namespace: basic-agent
   annotations:
     argocd.argoproj.io/sync-wave: "-1"   # must exist before the Model does
 spec:
-  accessModes: ["ReadWriteOnce"]   # shared by pods on one node, see docs/OLLAMA.md
+  accessModes: ["ReadWriteOnce"]   # shared by pods on one node, see qwen3.yaml
   storageClassName: longhorn
   resources:
     requests:

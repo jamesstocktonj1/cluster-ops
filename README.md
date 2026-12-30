@@ -50,7 +50,10 @@ GitOps: push to `main` and Argo CD applies it.
 - **Hugo blog**: static blog site, public via the Cloudflare Tunnel. See
   [docs/HUGO-BLOG.md](docs/HUGO-BLOG.md).
 
-- **Ollama Operator**: for running small LLMs for in-cluster apps. No models deployed yet. See
+- **Ollama Operator**: runs small LLMs for in-cluster apps. See
   [docs/OLLAMA.md](docs/OLLAMA.md).
+
+- **basic-agent**: a LangChain agent as a WebAssembly component, answering with
+  qwen3:0.6b, tailnet-only. See [docs/BASIC-AGENT.md](docs/BASIC-AGENT.md).
 
 More detail for each is in [docs/](docs/).
