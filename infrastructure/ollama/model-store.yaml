@@ -9,8 +9,8 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "-1"   # must exist before the Model does
 spec:
-  accessModes: ["ReadWriteOnce"]   # shared by pods on one node, see qwen3.yaml
+  accessModes: ["ReadWriteOnce"]   # shared by pods on one node, see docs/OLLAMA.md
   storageClassName: longhorn
   resources:
     requests:
-      storage: 5Gi
+      storage: 12Gi   # room for a few small models

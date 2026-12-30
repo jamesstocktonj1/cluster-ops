@@ -1,14 +1,16 @@
 # Ollama models
 
 [Ollama Operator](https://github.com/nekomeowww/ollama-operator) turns a `Model`
-resource into a running Ollama server.
+resource into a running Ollama server. Only the operator and the model store volume
+are deployed: there are no models yet.
 
 | File | Purpose |
 | ---- | ------- |
 | `apps/ollama-operator.yaml`, `infrastructure/ollama-operator/` | The operator and its CRD |
-| `apps/ollama.yaml`, `infrastructure/ollama/` | The model store volume and the models |
+| `apps/ollama.yaml`, `infrastructure/ollama/` | The model store volume (12Gi), and later the models |
+| `docs/examples/ollama-qwen3.yaml` | A qwen3:0.6b model, ready to copy in |
 
-## Before merging: grow the workers' system disks
+## Before adding a model: grow the workers' system disks
 
 The `ollama/ollama` image is about 3.5GB to download and 5GB unpacked. Together
 that is more than half of a 16GB system disk, and the kubelet starts evicting pods
@@ -19,6 +21,14 @@ in Proxmox, then reboot one worker at a time. Talos grows its partition on boot.
 ```bash
 talosctl reboot --nodes 10.0.40.31
 kubectl get nodes -w                  # wait for Ready before the next one
+```
+
+## Deploying qwen3
+
+After growing the disks, copy the example and push to `main`:
+
+```bash
+cp docs/examples/ollama-qwen3.yaml infrastructure/ollama/qwen3.yaml
 ```
 
 ## Using it
@@ -55,8 +65,8 @@ kubectl -n ollama run curl --rm -it --restart=Never --image=curlimages/curl -- \
 
 ## Adding a model
 
-Copy `infrastructure/ollama/qwen3.yaml` and change the name, `image`, resources and
-the Service selector. All models share one node and the 5Gi volume, so check both
+Copy `docs/examples/ollama-qwen3.yaml` into `infrastructure/ollama/` and change the name, `image`, resources and
+the Service selector. All models share one node and the 12Gi volume, so check both
 have room.
 
 ## Limits

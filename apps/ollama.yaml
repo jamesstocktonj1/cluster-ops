@@ -1,4 +1,5 @@
-# Ollama models served by the operator (apps/ollama-operator.yaml). See docs/OLLAMA.md.
+# The model store volume, and any models served by the operator
+# (apps/ollama-operator.yaml). No models yet. See docs/OLLAMA.md.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

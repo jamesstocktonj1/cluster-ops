@@ -1,4 +1,5 @@
-# qwen3:0.6b on CPU. In-cluster clients use:
+# qwen3:0.6b on CPU. Not deployed: copy to infrastructure/ollama/qwen3.yaml to run it
+# (read docs/OLLAMA.md first). In-cluster clients then use:
 #   http://qwen3.ollama.svc.cluster.local:11434
 apiVersion: ollama.ayaka.io/v1
 kind: Model
