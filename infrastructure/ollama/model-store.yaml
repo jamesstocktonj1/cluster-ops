@@ -1,0 +1,16 @@
+# Where downloaded models are kept. The operator creates this claim itself if it is
+# missing, hardcoded to 100Gi, which does not fit on a 64GB Longhorn disk. It reuses
+# a claim with this exact name, so create it first at a sensible size.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ollama-models-store-pvc   # the operator looks for this name; don't rename
+  namespace: ollama
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"   # must exist before the Model does
+spec:
+  accessModes: ["ReadWriteOnce"]   # shared by pods on one node, see qwen3.yaml
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 5Gi

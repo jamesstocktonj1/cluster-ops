@@ -1,0 +1,46 @@
+# qwen3:0.6b on CPU. In-cluster clients use:
+#   http://qwen3.ollama.svc.cluster.local:11434
+apiVersion: ollama.ayaka.io/v1
+kind: Model
+metadata:
+  name: qwen3
+  namespace: ollama
+spec:
+  image: qwen3:0.6b
+  replicas: 1
+  # The operator applies these to the serving container only.
+  resources:
+    requests:
+      cpu: 250m
+      memory: 1Gi
+    limits:
+      memory: 2Gi   # workers have 4GB
+  podTemplate:
+    spec:
+      # The model store volume is ReadWriteOnce, so this pod must run on the same
+      # node as the operator's model-store pod.
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: ollama-image-store
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: server   # filled in by the operator
+---
+# The operator also creates a Service, but with a random name (ollama-srv-xxxxxx).
+# This one gives clients a stable address.
+apiVersion: v1
+kind: Service
+metadata:
+  name: qwen3
+  namespace: ollama
+spec:
+  type: ClusterIP   # not exposed outside the cluster: Ollama has no authentication
+  selector:
+    model.ollama.ayaka.io/name: qwen3
+  ports:
+    - name: ollama
+      port: 11434
+      targetPort: 11434

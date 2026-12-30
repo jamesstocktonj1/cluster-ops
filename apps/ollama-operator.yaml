@@ -1,0 +1,25 @@
+# Ollama Operator: the Model CRD and its controller. See docs/OLLAMA.md.
+# The models themselves live in apps/ollama.yaml.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ollama-operator
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/jamesstocktonj1/cluster-ops.git
+    targetRevision: main
+    path: infrastructure/ollama-operator
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ollama-operator-system
+  syncPolicy:
+    automated:
+      selfHeal: true
+      # No prune: a bad commit must not delete the CRD and, with it, every Model.
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true   # the CRD is too big for client-side apply

@@ -50,4 +50,7 @@ GitOps: push to `main` and Argo CD applies it.
 - **Hugo blog**: static blog site, public via the Cloudflare Tunnel. See
   [docs/HUGO-BLOG.md](docs/HUGO-BLOG.md).
 
+- **Ollama Operator**: runs small LLMs (qwen3:0.6b) for in-cluster apps. See
+  [docs/OLLAMA.md](docs/OLLAMA.md).
+
 More detail for each is in [docs/](docs/).
