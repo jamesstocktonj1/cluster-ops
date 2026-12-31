@@ -1,0 +1,64 @@
+# Keeps qwen3 off the internet. Selecting a pod in an egress rule makes all its other
+# outgoing traffic denied: internet, LAN, Kubernetes API and other pods. Ingress is
+# not restricted. See docs/OLLAMA.md.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: qwen3-egress
+  namespace: basic-agent
+spec:
+  endpointSelector:
+    matchLabels:
+      model.ollama.ayaka.io/name: qwen3
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:   # only this name, so DNS can't carry data out
+              - matchName: ollama-models-store.basic-agent.svc.cluster.local
+    # The init container asks the model store to download and load the model.
+    - toEndpoints:
+        - matchLabels:
+            app: ollama-image-store
+      toPorts:
+        - ports:
+            - port: "11434"
+              protocol: TCP
+---
+# qwen3 may call the model store's API, which can pull from or push to any registry
+# it is asked to. Limit the store to Ollama's own registry so that isn't a way out.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ollama-models-store-egress
+  namespace: basic-agent
+spec:
+  endpointSelector:
+    matchLabels:
+      app: ollama-image-store
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:   # lets Cilium learn the addresses behind toFQDNs
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: registry.ollama.ai
+        # The registry redirects model downloads to this bucket.
+        - matchName: dd20bb891979d25aebc8bec07b2b3bbc.r2.cloudflarestorage.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
