@@ -38,7 +38,7 @@ helm repo add argo https://argoproj.github.io/argo-helm
 helm repo update
 
 helm install argocd argo/argo-cd \
-  --version 10.10.5 \
+  --version 10.11.7 \
   --namespace argocd --create-namespace \
   -f bootstrap/argocd-values.yaml
 
@@ -125,7 +125,7 @@ Cloudflare Access route is unaffected.
 - **Change Argo CD's own settings** (`bootstrap/argocd-values.yaml`: memory limits,
   worker counts, accounts): Argo does not manage itself, so pushing is not enough.
   After merging, run the install command from step 2 as an upgrade:
-  `helm upgrade argocd argo/argo-cd --version 10.10.5 -n argocd -f bootstrap/argocd-values.yaml`.
+  `helm upgrade argocd argo/argo-cd --version 10.11.7 -n argocd -f bootstrap/argocd-values.yaml`.
   The controller and repo-server restart; Applications keep running.
 - **Remove an app:** delete its file from `apps/` and push. The root app prunes the
   Application, but only an app with the `resources-finalizer.argocd.argoproj.io`
