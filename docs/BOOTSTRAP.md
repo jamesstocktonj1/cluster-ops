@@ -27,7 +27,7 @@ The source of truth is [talos/talconfig.yaml](../talos/talconfig.yaml).
   password manager. Never commit it.
 - **DHCP reservations** on the router give each VM its IP above. New VMs have new
   MACs, so update the reservations first. If an IP differs, edit `talconfig.yaml`.
-- **Talos ISO v1.14.8** (matching `talosVersion` in `talconfig.yaml`) is attached
+- **Talos ISO v1.14.9** (matching `talosVersion` in `talconfig.yaml`) is attached
   to each VM, with `/dev/sda` as the target disk.
 
 ## 1. Boot the VMs into maintenance mode
@@ -123,7 +123,7 @@ helm repo update
 helm search repo cilium/cilium   # pick a current stable version for VERSION below
 
 helm install cilium cilium/cilium \
-  --version 1.20.3 \
+  --version 1.20.6 \
   --namespace kube-system \
   --set ipam.mode=kubernetes \
   --set kubeProxyReplacement=true \

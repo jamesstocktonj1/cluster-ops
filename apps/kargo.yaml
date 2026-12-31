@@ -12,7 +12,7 @@ spec:
   sources:
     - repoURL: ghcr.io/akuity/kargo-charts   # OCI registry: no oci:// prefix in Argo
       chart: kargo
-      targetRevision: 1.12.5   # bump to upgrade; read the Kargo release notes first
+      targetRevision: 1.12.10   # bump to upgrade; read the Kargo release notes first
       helm:
         releaseName: kargo
         valueFiles:

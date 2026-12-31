@@ -57,7 +57,7 @@ Within a minute you should see `root`, `cilium` and `cilium-config`.
 ### Cilium adoption
 
 Cilium is already running from your manual `helm install`. Argo renders the same
-chart (1.20.3) and applies it over the top, so the first sync should show only
+chart (1.20.6) and applies it over the top, so the first sync should show only
 small differences: the new `l2announcements` and `k8sClientRateLimit` settings,
 which restart the Cilium pods one node at a time. Pods keep their networking
 during that.

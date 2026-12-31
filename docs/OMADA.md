@@ -18,7 +18,7 @@ Remote browser -> Cloudflare Access -> tunnel -> cloudflared -> Service (8043) -
 - [apps/omada.yaml](../apps/omada.yaml): the `omada-controller-helm` chart from the
   [docker-omada-controller](https://github.com/mbentley/docker-omada-controller/tree/master/helm/omada-controller-helm)
   project, pulled from Docker Hub as an OCI artifact. The chart version also fixes the
-  controller version (1.5.5 = 6.3.0.111).
+  controller version (1.9.1 = 6.4.0.57).
 - [infrastructure/omada/values.yaml](../infrastructure/omada/values.yaml): all
   settings, commented.
 - A StatefulSet with one pod. One `LoadBalancer` Service carries every Omada port
@@ -44,7 +44,7 @@ Remote browser -> Cloudflare Access -> tunnel -> cloudflared -> Service (8043) -
 In the old controller: **Settings > Maintenance > Backup & Restore > Back Up**, and
 download the `.cfg` file. Check the controller version while you are there
 (**Settings > Maintenance**). A restore only works into the **same or a newer**
-version; the chart pins 6.3.0.111. If the Docker one is newer, pick a newer chart
+version; the chart pins 6.4.0.57. If the Docker one is newer, pick a newer chart
 version in `apps/omada.yaml` first.
 
 ### 2. Free the IP, push and sync
