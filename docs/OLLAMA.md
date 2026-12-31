@@ -8,6 +8,7 @@ resource into a running Ollama server.
 | `apps/ollama-operator.yaml`, `infrastructure/ollama-operator/` | The operator and its CRD |
 | `infrastructure/basic-agent/model-store.yaml` | The model store volume (1Gi) |
 | `infrastructure/basic-agent/qwen3.yaml` | The qwen3:0.6b model, used by [basic-agent](BASIC-AGENT.md) |
+| `infrastructure/basic-agent/network-policy.yaml` | Keeps the model off the internet |
 
 ## Before adding a model: grow the workers' system disks
 
@@ -47,6 +48,32 @@ kubectl -n basic-agent run curl --rm -it --restart=Never --image=curlimages/curl
   http://qwen3:11434/api/generate -d '{"model":"qwen3:0.6b","prompt":"Say hello","stream":false}'
 ```
 
+## Network access
+
+`network-policy.yaml` limits what the two pods can connect to:
+
+| Pod | May connect to |
+| --- | -------------- |
+| qwen3 | the model store (11434), and DNS for that one name |
+| model store | `registry.ollama.ai` and its download bucket (443), and DNS |
+
+Check that the model pod is cut off. This should fail:
+
+```bash
+kubectl -n basic-agent exec deploy/ollama-model-qwen3 -c server -- \
+  timeout 5 bash -c '</dev/tcp/1.1.1.1/443' && echo REACHABLE || echo blocked
+```
+
+If a model download hangs, look for drops with [Hubble](HUBBLE.md):
+
+```bash
+hubble observe --namespace basic-agent --verdict DROPPED --follow
+```
+
+Models from anywhere but Ollama's library (`hf.co/...`, a private registry) need
+their hosts adding to the store's policy. The store can still look up any DNS name.
+These policies cover `basic-agent` only; a model in another namespace needs its own.
+
 ## How it works
 
 - The operator runs one **model-store** pod (`ollama-models-store`) that downloads
@@ -57,7 +84,8 @@ kubectl -n basic-agent run curl --rm -it --restart=Never --image=curlimages/curl
 ## Adding a model
 
 In the same namespace, copy `infrastructure/basic-agent/qwen3.yaml` and change the
-name, `image`, resources and the Service selector. These models share one node and
+name, `image`, resources, the Service selector and the policy's `endpointSelector`
+(without a policy the new model has internet access). These models share one node and
 the volume. It is 1Gi, which only fits qwen3:0.6b, so grow it first (Longhorn can expand a volume in place). Another namespace gets its own model store:
 add a `model-store.yaml` there first, or the operator asks for 100Gi.
 
