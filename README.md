@@ -26,8 +26,7 @@ GitOps: push to `main` and Argo CD applies it.
 - **Talos Linux**: the only thing on the VMs. Configured from
   [talos/talconfig.yaml](talos/talconfig.yaml).
 - **Cilium**: CNI that replaces kube-proxy, and hands out LAN IPs to
-  `LoadBalancer` Services. Hubble shows where traffic is going (UI on the LAN). See
-  [docs/HUBBLE.md](docs/HUBBLE.md).
+  `LoadBalancer` Services.
 - **Argo CD**: watches [apps/](apps/) and deploys everything else.
 - **Longhorn**: replicated persistent volumes across the workers.
 - **Topology**: the VMs run on two Proxmox hosts joined by a 1G link. Nodes carry

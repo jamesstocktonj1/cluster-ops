@@ -127,6 +127,7 @@ helm install cilium cilium/cilium \
   --namespace kube-system \
   --set ipam.mode=kubernetes \
   --set kubeProxyReplacement=true \
+  --set hubble.enabled=false \
   --set k8sServiceHost=localhost \
   --set k8sServicePort=7445 \
   --set cgroup.autoMount.enabled=false \

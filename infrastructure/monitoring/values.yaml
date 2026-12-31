@@ -58,7 +58,7 @@ grafana:
   # only exists to load one ConfigMap holding the Prometheus datasource, so define
   # that datasource statically instead. Same name and uid as the chart's, so dashboards
   # and anything saved in Grafana keep working. The dashboard sidecar stays: it is
-  # how the chart's dashboards and the Hubble one arrive.
+  # how the chart's dashboards arrive.
   sidecar:
     datasources:
       enabled: false
