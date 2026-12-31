@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: valkey
-          image: valkey/valkey:9
+          image: valkey/valkey:9.2.2   # pinned: a floating tag can keep serving a cached image
           ports:
             - name: valkey
               containerPort: 6379
