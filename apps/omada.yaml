@@ -15,7 +15,7 @@ spec:
     # for OCI has no "oci://" prefix.
     - repoURL: registry-1.docker.io/mbentley
       chart: omada-controller-helm
-      targetRevision: 1.5.5   # chart 1.5.5 = Omada controller 6.3.0.111; bump to upgrade
+      targetRevision: 1.9.1   # chart 1.9.1 = Omada controller 6.4.0.57; bump to upgrade
       helm:
         releaseName: omada
         valueFiles:

@@ -12,7 +12,7 @@ spec:
   sources:
     - repoURL: https://helm.cilium.io
       chart: cilium
-      targetRevision: 1.20.3   # must match what is running; bump to upgrade
+      targetRevision: 1.20.6   # must match what is running; bump to upgrade
       helm:
         releaseName: cilium
         valueFiles:

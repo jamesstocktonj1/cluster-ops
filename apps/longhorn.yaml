@@ -13,7 +13,7 @@ spec:
   sources:
     - repoURL: https://charts.longhorn.io
       chart: longhorn
-      targetRevision: 1.13.0   # bump to upgrade; read Longhorn's upgrade notes first
+      targetRevision: 1.13.1   # bump to upgrade; read Longhorn's upgrade notes first
       helm:
         releaseName: longhorn
         valueFiles:

@@ -13,7 +13,7 @@ spec:
   source:
     repoURL: https://argoproj.github.io/argo-helm
     chart: argo-rollouts
-    targetRevision: 2.43.12   # bump to upgrade; read the release notes first
+    targetRevision: 2.44.3   # bump to upgrade; read the release notes first
     helm:
       releaseName: argo-rollouts
       valuesObject:
