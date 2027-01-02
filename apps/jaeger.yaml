@@ -1,12 +1,13 @@
 # Jaeger (traces) and the OpenTelemetry Collector that feeds it, in the monitoring
-# namespace next to Prometheus. Plain manifests. See docs/JAEGER.md.
+# namespace next to Prometheus. Both are OpenTelemetryCollector resources, run by
+# the operator (apps/opentelemetry-operator.yaml). See docs/JAEGER.md.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: jaeger
   namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "2"   # after monitoring (namespace) and longhorn (volume)
+    argocd.argoproj.io/sync-wave: "2"   # after the operator, monitoring (namespace) and longhorn
   finalizers:
     - resources-finalizer.argocd.argoproj.io   # deleting this app also deletes what it created
 spec:
@@ -24,3 +25,11 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true   # the CRD may not exist on first sync
+    # The operator's webhook may still be starting on first sync.
+    retry:
+      limit: 10
+      backoff:
+        duration: 15s
+        factor: 2
+        maxDuration: 3m

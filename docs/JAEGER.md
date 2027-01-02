@@ -5,17 +5,31 @@ both pods) and [STORAGE.md](STORAGE.md) (Jaeger stores spans on a Longhorn volum
 
 ## How it works
 
+Jaeger is deployed the way its docs recommend, with the
+[OpenTelemetry Operator](https://github.com/open-telemetry/opentelemetry-operator).
+A Jaeger v2 binary is an OpenTelemetry Collector with storage and a UI built in, so
+both pods are `OpenTelemetryCollector` resources.
+
 ```
-app pod -> otel-collector :4317/:4318 -> jaeger-otlp :4317 -> Jaeger (Badger volume)
-                                                                 ^
-browser -> Cloudflare Access -> tunnel -> cloudflared -> jaeger :16686 (UI)
+app pod -> otel-collector :4317/:4318 -> jaeger-collector :4317 -> Jaeger (Badger volume)
+                                                                     ^
+browser -> Cloudflare Access -> tunnel -> cloudflared -> jaeger-collector-extension :16686 (UI)
 ```
 
-- [apps/jaeger.yaml](../apps/jaeger.yaml): one Argo CD app for
-  [infrastructure/jaeger](../infrastructure/jaeger), deployed to `monitoring`.
-- The Collector and the ingest Service are `ClusterIP` only: no Tailscale, no
-  LoadBalancer, no tunnel route. Only the UI is published.
+- [apps/opentelemetry-operator.yaml](../apps/opentelemetry-operator.yaml): the
+  operator's Helm chart, in `opentelemetry-operator-system`. It needs cert-manager
+  (already here for [Kargo](KARGO.md)) for its webhook certificates.
+- [apps/jaeger.yaml](../apps/jaeger.yaml): the two resources in
+  [infrastructure/jaeger](../infrastructure/jaeger), deployed to `monitoring`. The
+  operator creates their Deployments, Services and ConfigMaps.
+- Every Service is `ClusterIP`: no Tailscale, no LoadBalancer. Only the UI gets a
+  tunnel route.
 - Spans are kept for 72h on a 10Gi volume.
+
+Changing a `config` block and pushing is enough: the operator rolls the pod.
+
+Jaeger's image is pinned in [jaeger.yaml](../infrastructure/jaeger/jaeger.yaml). The
+Collector runs the operator's default image, so upgrading the chart upgrades it.
 
 ## Sending traces
 
@@ -47,14 +61,16 @@ is never open to the internet.
 | Subdomain | `jaeger`                                   |
 | Domain    | `jamesstockton.com`                        |
 | Type      | `HTTP`                                     |
-| URL       | `jaeger.monitoring.svc.cluster.local:16686` |
+| URL       | `jaeger-collector-extension.monitoring.svc.cluster.local:16686` |
 
-Do not add a route for `otel-collector` or `jaeger-otlp`.
+Do not add a route for `otel-collector` or `jaeger-collector`.
 
 ## Checking it
 
 ```bash
-kubectl -n monitoring get pods -l 'app in (jaeger, otel-collector)'
+kubectl -n opentelemetry-operator-system get pods
+kubectl -n monitoring get opentelemetrycollectors
+kubectl -n monitoring get pods -l app.kubernetes.io/managed-by=opentelemetry-operator
 ```
 
 Send some test traces:
@@ -69,14 +85,5 @@ The UI without Cloudflare, then open http://localhost:16686 and pick the
 `telemetrygen` service:
 
 ```bash
-kubectl -n monitoring port-forward svc/jaeger 16686
-```
-
-## Changing the config
-
-The config files are in ConfigMaps and are only read at startup. After a change
-has synced:
-
-```bash
-kubectl -n monitoring rollout restart deploy/jaeger deploy/otel-collector
+kubectl -n monitoring port-forward svc/jaeger-collector-extension 16686
 ```

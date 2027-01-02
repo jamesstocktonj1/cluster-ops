@@ -40,7 +40,8 @@ GitOps: push to `main` and Argo CD applies it.
 - **Prometheus Operator**: metrics, scraping opted-in pods.
 - **Grafana**: dashboards over Prometheus, public via the Cloudflare Tunnel.
 - **Jaeger**: traces, collected from apps in the cluster by an OpenTelemetry
-  Collector; the UI is public via the Cloudflare Tunnel. See
+  Collector, both run by the OpenTelemetry Operator; the UI is public via the
+  Cloudflare Tunnel. See
   [docs/JAEGER.md](docs/JAEGER.md).
 - **Omada controller**: manages the TP-Link network gear; devices use the LAN, the web UI is also
   behind Cloudflare Access. See
